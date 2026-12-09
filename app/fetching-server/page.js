@@ -1,11 +1,8 @@
-import axios from "axios";
+import { getFoodsAction } from "../actions"; // chỉnh lại đường dẫn cho đúng vị trí actions.js
 
 export default async function Page() {
-    const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/foods`
-    );
+    const data = await getFoodsAction();
 
-const data = response.data.data;
     return (
         <div>
             <h1>Danh sách món ăn</h1>

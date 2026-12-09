@@ -1,66 +1,38 @@
 "use client";
 
-import axios from "axios";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState } from "react";
+import { loginAction } from "../actions"; // chỉnh lại đường dẫn cho đúng vị trí actions.js
 
 export default function Login() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [message, setMessage] = useState("");
-
-    const router = useRouter();
-
-    const handleLogin = async (e) => {
-        e.preventDefault();
-
-        try {
-            const response = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/login`,
-                {
-                    email,
-                    password
-                }
-            );
-
-            console.log(response.data);
-
-            router.push("/fetching-server");
-
-        } catch (error) {
-            setMessage(
-                error.response?.data?.message ||
-                "Đăng nhập thất bại"
-            );
-        }
-    };
+    const [state, formAction, pending] = useActionState(
+        loginAction,
+        { message: "" }
+    );
 
     return (
         <div>
             <h1>Đăng nhập</h1>
 
-            <form onSubmit={handleLogin}>
+            <form action={formAction}>
                 <input
                     type="email"
+                    name="email"
                     placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                     required
                 />
 
                 <input
                     type="password"
+                    name="password"
                     placeholder="Mật khẩu"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                     required
                 />
 
-                <button type="submit">
-                    Đăng nhập
+                <button type="submit" disabled={pending}>
+                    {pending ? "Đang đăng nhập..." : "Đăng nhập"}
                 </button>
 
-                <p>{message}</p>
+                <p>{state?.message}</p>
             </form>
         </div>
     );
